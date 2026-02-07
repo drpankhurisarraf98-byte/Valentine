@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💘</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:ital,wght@1,500&family=Parisienne&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: #ffd6e8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Comic Sans MS', cursive;
+  overflow: hidden;
+}
+
+.heart {
+  position: fixed;
+  color: rgba(255, 77, 136, 0.5);
+  font-size: 18px;
+  animation: floatUp 8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(100vh); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+.page {
+  background: white;
+  padding: 35px;
+  border-radius: 25px;
+  text-align: center;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  position: relative;
+  z-index: 2;
+}
+
+h1, h2 { color: #e6005c; }
+
+button {
+  padding: 12px 22px;
+  border-radius: 30px;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  margin: 10px;
+}
+
+.yes { background: #ff4d88; color: white; }
+.no  { background: #ccc; position: fixed; }
+
+.hidden { display: none; }
+
+ul { text-align: left; cursor: pointer; }
+
+#recorder {
+  width: 120px;
+  height: 120px;
+  background: black;
+  border-radius: 50%;
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36px;
+  cursor: pointer;
+}
+
+#recorder.playing { animation: spin 3s linear infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Envelope */
+.envelope-box {
+  width: 80%;
+  height: 200px;
+  background: #ffd966;
+  margin: 20px auto;
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+}
+
+.heart-center {
+  font-size: 40px;
+  color: red;
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.envelope-click {
+  position: absolute;
+  bottom: 15px;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  color: #e6005c;
+  font-style: italic;
+}
+
+.paper {
+  width: 92%;
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  margin: -15px auto 0;
+  display: none;
+  font-family: 'Dancing Script', cursive;
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.2;
+  color: #000;
+}
+
+.footer-click {
+  margin-top: 20px;
+  cursor: pointer;
+  color: #e6005c;
+  font-weight: bold;
+  font-style: italic;
+  opacity: 0;
+  transition: opacity 1.5s ease-in;
+}
+
+.footer-click.show {
+  opacity: 1;
+}
+
+.final-page {
+  font-family: 'Parisienne', cursive;
+  font-size: 48px;
+  color: red;
+  font-weight: bold;
+  font-style: italic;
+  text-align: center;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 3s ease-in-out;
+}
+
+.final-sign {
+  margin-top: 25px;
+  font-size: 32px;
+  font-weight: bold;
+  font-style: italic;
+  color: red;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div class="page" id="page1">
+  <h1>Pratik, will you be my Valentine? 💖</h1>
+  <button class="yes" id="yesBtn">Yes 💘</button>
+  <button class="no" id="noBtn">No 🙃</button>
+  <p id="noMessage"></p>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page hidden" id="page2">
+  <h1>Yayyy!! Good choice P 😉❤️</h1>
+  <p>Hehehe! I knew it 🤭</p>
+  <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" width="200">
+  <br><br>
+  <button class="yes" onclick="showIdeas()">Click to know our virtual date ideas 📱</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page hidden" id="page3">
+  <h2>Choose your vibe 💕</h2>
+  <ul>
+    <li onclick="wish()">🍕 Virtual pizza date (extra cheese, extra us)</li>
+    <li onclick="wish()">☕ Cozy virtual coffee date & endless gossip</li>
+    <li onclick="wish()">🌙 Late-night talks till we forget time even exists</li>
+    <li onclick="wish()">📸 Send me your selfie so I can simp shamelessly 🤭</li>
+    <li onclick="wish()">🎬 Movie night with live commentary & zero pauses</li>
+  </ul>
+</div>
+
+<!-- PAGE 4 – MUSIC -->
+<div class="page hidden" id="pageMusic">
+  <h2>A Song for you 🎶</h2>
+  <p>I still remember the day we first met.</p>
+  <div id="recorder" onclick="playSong()">▶</div>
+  <audio id="audio" src="song.mp3"></audio>
+
+  <p id="secretHint"
+     style="margin-top:30px; color:#e6005c; display:none; opacity:0; transition:opacity 1.5s; cursor:pointer;"
+     onclick="goToSecret()">
+    There is a secret message for you 💌<br>
+    <strong>Click to know</strong>
+  </p>
+</div>
+
+<!-- PAGE 5 – SECRET MESSAGE -->
+<div class="page hidden" id="page4">
+  <h2>Secret message for you 💌</h2>
+
+  <div class="envelope-box" onclick="openEnvelope()">
+    <div class="heart-center">❤️</div>
+    <div class="envelope-click" id="envelopeClick">Click here 💌</div>
+  </div>
+
+  <div class="paper" id="paper">
+    I'd peel a pomegranate for you, even if it takes forever.  
+    <br><br>
+    I would save the sweetest bite just for you.  
+    <br><br>
+    I would spend my last ₹20 on you without a second thought.  
+    <br><br>
+    And in a room full of people, I'd still find myself choosing you —  
+    without trying, every single time.
+    <br><br>
+    That is how I choose you 🤍
+  </div>
+
+  <p class="footer-click" id="footerClick" onclick="goToFinal()">
+    Made with lot of love, mehnat & dedication 🥰<br>
+    <span style="font-size:14px;">Click here ❤️</span>
+  </p>
+</div>
+
+<!-- PAGE 6 – FINAL -->
+<div class="page hidden" id="pageFinal">
+  <div class="final-page" id="finalText">
+    Happy Valentine’s Day, P 🤍
+    <div class="final-sign">Yours, Pankhuri</div>
+  </div>
+</div>
+
+<script>
+/* Floating hearts */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "❤";
+  heart.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 8000);
+}, 400);
+
+/* Messages for No button */
+const messages = [
+  "Are you sure?",
+  "Please think again",
+  "Itni jaldi No mat bolo",
+  "Maan jao kitna bhaav khaoge",
+  "Ek baar aur soch lo",
+  "You will not regret it",
+  "Pakka?",
+  "Ye toh bahot galat baat hai yarr",
+  "Naa bolna allowed hi nahi hai"
+];
+
+let msgIndex = 0;
+let yesSize = 1;
+let timerStarted = false;
+
+/* ELEMENT REFERENCES — THIS WAS MISSING */
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const noMessage = document.getElementById("noMessage");
+
+const page1 = document.getElementById("page1");
+const page2 = document.getElementById("page2");
+const page3 = document.getElementById("page3");
+const pageMusic = document.getElementById("pageMusic");
+const page4 = document.getElementById("page4");
+const pageFinal = document.getElementById("pageFinal");
+
+const recorder = document.getElementById("recorder");
+const audio = document.getElementById("audio");
+const secretHint = document.getElementById("secretHint");
+
+const paper = document.getElementById("paper");
+const envelopeClick = document.getElementById("envelopeClick");
+const footerClick = document.getElementById("footerClick");
+const finalText = document.getElementById("finalText");
+
+/* NO button behaviour */
+noBtn.onmouseover = () => {
+  noBtn.style.left = Math.random() * (window.innerWidth - 120) + "px";
+  noBtn.style.top = Math.random() * (window.innerHeight - 120) + "px";
+  noMessage.innerText = messages[msgIndex];
+  msgIndex = (msgIndex + 1) % messages.length;
+  yesSize += 0.1;
+  yesBtn.style.transform = "scale(" + yesSize + ")";
+};
+
+/* YES button */
+yesBtn.onclick = () => {
+  page1.classList.add("hidden");
+  page2.classList.remove("hidden");
+  confetti({ particleCount: 200, spread: 120 });
+};
+
+function showIdeas() {
+  page2.classList.add("hidden");
+  page3.classList.remove("hidden");
+}
+
+function wish() {
+  alert("Your wish is my command 😌💖\nDate is confirmed 🥳💃🏻");
+  page3.classList.add("hidden");
+  pageMusic.classList.remove("hidden");
+}
+
+function playSong() {
+  audio.play();
+  recorder.classList.add("playing");
+
+  if (!timerStarted) {
+    timerStarted = true;
+    setTimeout(() => {
+      secretHint.style.display = "block";
+      setTimeout(() => {
+        secretHint.style.opacity = "1";
+        secretHint.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    }, 45000);
+  }
+}
+
+function goToSecret() {
+  pageMusic.classList.add("hidden");
+  page4.classList.remove("hidden");
+}
+
+function openEnvelope() {
+  paper.style.display = "block";
+  envelopeClick.style.display = "none";
+
+  setTimeout(() => {
+    footerClick.classList.add("show");
+  }, 600);
+}
+
+function goToFinal() {
+  page4.classList.add("hidden");
+  pageFinal.classList.remove("hidden");
+
+  setTimeout(() => {
+    finalText.style.opacity = "1";
+  }, 100);
+
+  confetti({
+    particleCount: 300,
+    spread: 160,
+    origin: { y: 0.6 }
+  });
+}
+</script>
+
+</body>
+</html>
